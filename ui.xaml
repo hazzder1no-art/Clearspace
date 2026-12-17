@@ -76,9 +76,35 @@
 <CheckBox Name="all" VerticalAlignment="Center" ToolTip="Выбрать все видимые категории"/>
 <TextBlock Grid.Column="1" Name="loc4" Text="Категория" VerticalAlignment="Center"/><TextBlock Grid.Column="2" Name="loc5" Text="Папка" VerticalAlignment="Center"/><TextBlock Grid.Column="3" Name="loc6" Text="Размер  ↓" HorizontalAlignment="Right" VerticalAlignment="Center"/></Grid>
 <ScrollViewer Name="scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly"><StackPanel Name="rows"/></ScrollViewer></DockPanel></Border>
-<DockPanel Grid.Row="4" Margin="30,0" VerticalAlignment="Center">
-<Button Name="clean" DockPanel.Dock="Right" Background="#B39BFF" Foreground="#19132C" Padding="24,13" FontWeight="SemiBold" FontSize="16" Content="Очистить выбранное"/>
-<StackPanel VerticalAlignment="Center"><TextBlock Name="chosen" FontSize="17" FontWeight="SemiBold"/><TextBlock Name="status" Foreground="#A6AEC6" Margin="0,4,0,0"/></StackPanel></DockPanel>
+<Grid Grid.Row="4" Margin="30,0" VerticalAlignment="Center">
+ <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+ <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+  <TextBlock Name="chosen" FontSize="17" FontWeight="SemiBold"/>
+  <TextBlock Name="status" Foreground="#A6AEC6" Margin="0,4,0,0" TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+ </StackPanel>
+ <Button Name="developer" Grid.Column="1" VerticalAlignment="Center" Foreground="#74CCFF" Background="#1C74CCFF" FontWeight="SemiBold" ToolTip="https://t.me/AIGPTMarket">
+  <Button.Template>
+   <ControlTemplate TargetType="Button">
+    <Border Name="pill" Background="{TemplateBinding Background}" CornerRadius="18" Padding="16,8">
+     <ContentPresenter VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="pill" Property="Background" Value="#3374CCFF"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="pill" Property="Background" Value="#3374CCFF"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="pill" Property="Background" Value="#4774CCFF"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate>
+  </Button.Template>
+  <StackPanel Orientation="Horizontal">
+   <Grid Width="20" Height="20" Margin="0,0,9,0">
+    <Ellipse Fill="#158DCC"/>
+    <Path Fill="White" Data="M3.8,9.5 L15.1,5 Q16.2,4.6 15.9,6 L14,15 Q13.8,16 12.8,15.3 L8.6,12.2 Q8.1,11.8 8.7,11.2 L13,7.3 Q13.4,6.8 12.7,7.2 L6.9,10.9 3.8,10.1 Q3.2,9.8 3.8,9.5Z"/>
+   </Grid>
+   <TextBlock Name="developerText" VerticalAlignment="Center"/>
+  </StackPanel>
+ </Button>
+ <Button Name="clean" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Background="#B39BFF" Foreground="#19132C" Padding="24,13" FontWeight="SemiBold" FontSize="16" Content="Очистить выбранное"/>
+</Grid>
 </Grid><Border Name="shade" Visibility="Collapsed" Background="#AD070911" WindowChrome.IsHitTestVisibleInChrome="True" KeyboardNavigation.TabNavigation="Cycle">
  <Border Width="536" Margin="0,18" VerticalAlignment="Center" CornerRadius="21" Background="#1B1E2D" BorderBrush="#42475E" BorderThickness="1" Padding="25,22">
   <Grid>
@@ -127,6 +153,7 @@
  </Border>
 </Border>
 </Grid></Window>
+
 
 
 

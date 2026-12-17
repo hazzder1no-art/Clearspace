@@ -60,6 +60,8 @@ partial class App {
  Label("loc5",T("Папка","Folder"));
  Label("loc6",T("Размер  ↓","Size  ↓"));
 
+ Label("developerText",T("Телеграмм разработчика","Developer’s Telegram"));
+ System.Windows.Automation.AutomationProperties.SetName(Get<Button>("developer"),Get<TextBlock>("developerText").Text);
  RefreshUpdate();
  }
  static void Setup(){
@@ -84,5 +86,6 @@ partial class App {
  SetupUpdate();
  }
 }
+
 
 

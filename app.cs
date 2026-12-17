@@ -181,6 +181,11 @@ partial class App {
  Get<Grid>("track").SizeChanged+=(s,a)=>Drive();
  Get<CheckBox>("all").Click+=(s,a)=>{foreach(var e in visible)if(e.Box.IsEnabled)e.Box.IsChecked=e.Selected=Get<CheckBox>("all").IsChecked==true;Update();};
  Get<Button>("scan").Click+=async(s,a)=>await Run();
+ Get<Button>("developer").Click+=(s,a)=>{
+ const string contact="https://t.me/AIGPTMarket";
+ try{Process.Start(contact);}
+ catch{Label("status",T("Откройте в браузере ","Open in your browser ")+contact);}
+ };
  SetupReview();
  w.Closing+=(s,a)=>{if(installing||cleaning)a.Cancel=true;};
  w.Loaded+=async(s,a)=>{await Run();
@@ -189,7 +194,8 @@ partial class App {
 #endif
 #if TEST
  bool available=args.Contains("update");
- if(available){latest=new Release{tag_name="v1.1.8",FileAsset=args.Contains("manual")?null:new Release.Asset{size=94720}};RefreshUpdate();}
+ if(args.Contains("compact")){w.Width=w.MinWidth;w.Height=w.MinHeight;w.UpdateLayout();}
+ if(available){latest=new Release{tag_name="v1.1.9",FileAsset=args.Contains("manual")?null:new Release.Asset{size=94720}};RefreshUpdate();}
  var testButton=Get<Button>("upgrade");
  if(testButton.IsVisible!=available || (available && (!testButton.IsEnabled || (string)testButton.Content!=T("Обновить приложение","Update app"))))throw new Exception("Update visibility");
  if(available&&args.Contains("panel")){

@@ -12,7 +12,7 @@ class Checks {
  var e=new Entry{Path=d};Cache.Read(e,d);
  File.AppendAllText(d+@"\changed","more"); File.WriteAllText(d+@"\later","later");
  using(var h=File.Open(d+@"\locked",FileMode.Open,FileAccess.Read,FileShare.None)){
- Console.WriteLine(Cache.Remove(new List<Entry>{e}));}
+ var progress=new Cache.ProgressState(); Console.WriteLine(Cache.Remove(new List<Entry>{e},progress));if(progress.Processed!=5)throw new Exception("progress");}
  if(File.Exists(d+@"\good")||!File.Exists(d+@"\changed")||!File.Exists(d+@"\locked")||!File.Exists(d+@"\later")||Directory.GetFiles(d).Length!=3)throw new Exception("remove");
  if(!App.Russian("","ru")||App.Russian("","fr")||App.Russian("en","ru")||!App.Russian("ru","en"))throw new Exception("language");
  string json="{\"tag_name\":\"v1.2.0\",\"assets\":[{\"name\":\"Clearspace.exe\",\"browser_download_url\":\"https://github.com/test/repo/releases/download/v1.2.0/Clearspace.exe\",\"size\":3,\"digest\":\"sha256:"+new string('a',64)+"\"}]}";
@@ -25,5 +25,6 @@ class Checks {
 
  }
 }
+
 
 

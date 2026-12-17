@@ -15,7 +15,7 @@ partial class App {
  static Window w;
  static List<Entry> items=new List<Entry>(),visible=new List<Entry>();
  static string filter="Все";
- static bool busy;
+ static bool busy,cleaning;
  static T Get<T>(string n)where T:class{return w.FindName(n) as T;}
  static void Label(string n,string s){Get<TextBlock>(n).Text=s;}
  static Dictionary<string,Brush> brushes=new Dictionary<string,Brush>();
@@ -80,17 +80,36 @@ partial class App {
  Update();
  }
  static async Task Run(List<Entry> remove=null){
- busy=true;Get<Button>("language").IsEnabled=false;RefreshUpdate();foreach(string n in new[]{"scan","tabs","all","rows","clean"})Get<UIElement>(n).IsEnabled=false;
+ cleaning=remove!=null;busy=true;Get<Button>("language").IsEnabled=false;RefreshUpdate();foreach(string n in new[]{"scan","tabs","all","rows","clean"})Get<UIElement>(n).IsEnabled=false;
  Label("status",remove==null?T("Проверяем папки на диске C…","Scanning folders on drive C…"):T("Удаляем выбранные файлы…","Deleting selected files…"));
  Label("total",remove==null?T("Поиск…","Scanning…"):T("Очистка…","Cleaning…"));Label("summary","");string result=T("Перед очисткой закройте выбранные приложения.","Close the selected apps before cleaning.");
  try{
- if(remove!=null)result=await Task.Run(()=>Cache.Remove(remove));
+ if(remove!=null){
+ var state=new Cache.ProgressState();
+ int total=remove.Sum(e=>e.Files.Count);
+ var timer=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMilliseconds(150)};
+ Action display=()=>{
+ int n=System.Threading.Volatile.Read(ref state.Processed);
+ Label("total",(100L*n/Math.Max(1,total))+"%");
+ Label("summary",T("Обработано: ","Processed: ")+n.ToString("N0")+T(" из "," of ")+total.ToString("N0"));
+ Label("status",T("Очистка · ","Cleaning · ")+Translate(state.Name));
+ };
+ Label("loc0",T("Очистка","Cleaning"));
+ timer.Tick+=(sender,args)=>display();
+ display();timer.Start();
+ try{result=await Task.Run(()=>Cache.Remove(remove,state));}
+ finally{timer.Stop();}
+ display();
+ Label("status",T("Проверяем, сколько файлов осталось…","Checking remaining files…"));
+ }
+
+
  items.Clear();visible.Clear();Get<StackPanel>("rows").Children.Clear();remove=null;
  items=await Task.Run(()=>Cache.Scan());
  Label("total",Fmt(items.Sum(x=>x.Size)));Label("summary",T("Папок: ","Folders: ")+items.Count+T("    •    Файлов: ","    •    Files: ")+items.Sum(x=>x.Files.Count).ToString("N0"));
  Label("status",result);Drive();
  }catch(Exception ex){items.Clear();Label("total",T("Ошибка","Error"));Label("status",ex.Message);}
- busy=false;Get<Button>("language").IsEnabled=true;RefreshUpdate();foreach(string n in new[]{"scan","tabs","all","rows"})Get<UIElement>(n).IsEnabled=true;
+ cleaning=false;Label("loc0",T("Можно очистить","Available to clean"));busy=false;Get<Button>("language").IsEnabled=true;RefreshUpdate();foreach(string n in new[]{"scan","tabs","all","rows"})Get<UIElement>(n).IsEnabled=true;
  filter="Все";Draw();
  }
  [STAThread] public static void Main(string[] args){
@@ -112,14 +131,14 @@ partial class App {
  var selected=items.Where(x=>x.Selected).ToList();
  if(MessageBox.Show(w,T("Удалить без корзины ","Permanently delete ")+Fmt(selected.Sum(x=>x.Size))+"?\n\n"+string.Join("\n",selected.Take(12).Select(x=>Translate(x.Name)+"  —  "+Fmt(x.Size)))+(selected.Count>12?T("\nЕщё папок: ","\nOther folders: ")+(selected.Count-12):"")+T("\n\nЗакройте выбранные приложения. Занятые и изменённые файлы будут пропущены.","\n\nClose the selected apps. Locked and modified files will be skipped."),T("Подтверждение очистки","Confirm cleanup"),MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes)await Run(selected);
  };
- w.Closing+=(s,a)=>{if(installing||busy&&Get<TextBlock>("total").Text==T("Очистка…","Cleaning…"))a.Cancel=true;};
+ w.Closing+=(s,a)=>{if(installing||cleaning)a.Cancel=true;};
  w.Loaded+=async(s,a)=>{await Run();
 #if !TEST
  if(Build.Repo.Length>0)await Check();
 #endif
 #if TEST
  bool available=args.Contains("update");
- if(available){latest=new Release{tag_name="v1.1.2"};RefreshUpdate();}
+ if(available){latest=new Release{tag_name="v1.1.3"};RefreshUpdate();}
  var testButton=Get<Button>("upgrade");
  if(testButton.IsVisible!=available || (available && (!testButton.IsEnabled || (string)testButton.Content!=T("Обновить приложение","Update app"))))throw new Exception("Update visibility");
  w.UpdateLayout();var bmp=new RenderTargetBitmap((int)w.ActualWidth,(int)w.ActualHeight,96,96,PixelFormats.Pbgra32);bmp.Render(w);var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));using(var file=File.Create((ru?"ru":"en")+(available?"-update":"")+".png"))png.Save(file);w.Close();
@@ -128,6 +147,7 @@ partial class App {
  application.Run(w);
  }
 }
+
 
 
 

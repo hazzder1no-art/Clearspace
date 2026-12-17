@@ -1,4 +1,8 @@
-﻿using System;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+using System.Text;
+using System.Threading;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -77,15 +81,60 @@ class Cache {
  add("npm · пакеты Node.js","При установке зависимости скачаются заново.",L+@"\npm-cache\_cacache","Приложения");
  return list.OrderByDescending(x=>x.Size).ToList();
  }
- public static string Remove(List<Entry> entries){
- int skipped=0,done=0;long bytes=0;
- foreach(var e in entries)foreach(var f in e.Files){
+ // Query and delete through the same exclusive handle. Never follow a final symlink.
+ [StructLayout(LayoutKind.Sequential, Pack=4)]
+ struct Info {
+ public FileAttributes Attributes;
+ public long Created,Accessed,Modified;
+ public uint Volume,SizeHigh,SizeLow,Links,IndexHigh,IndexLow;
+ }
+ [DllImport("kernel32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
+ static extern SafeFileHandle CreateFileW(string path,uint access,uint share,IntPtr security,uint creation,uint flags,IntPtr template);
+ [DllImport("kernel32.dll")]
+ static extern bool GetFileInformationByHandle(SafeFileHandle h,out Info info);
+ [DllImport("kernel32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
+ static extern uint GetFinalPathNameByHandleW(SafeFileHandle h,StringBuilder name,uint size,uint flags);
+ [DllImport("kernel32.dll")]
+ static extern bool SetFileInformationByHandle(SafeFileHandle h,int type,ref byte value,uint size);
+ static bool DeleteSnapshot(string root,Snapshot f){
+ const uint Delete=0x10000,ReadAttributes=0x80,OpenExisting=3,OpenReparsePoint=0x00200000;
+ string path=Path.GetFullPath(Path.Combine(root,f.Relative));
+ if(!path.StartsWith(root+@"\",StringComparison.Ordinal)||path.IndexOf(':',2)>=0)return false;
+ using(var h=CreateFileW(path,Delete|ReadAttributes,0,IntPtr.Zero,OpenExisting,OpenReparsePoint,IntPtr.Zero)){
+ if(h.IsInvalid)return false;
+ Info info;
+ if(!GetFileInformationByHandle(h,out info)||(info.Attributes&(Skip|FileAttributes.Directory))!=0||info.Links!=1||
+ (((long)info.SizeHigh<<32)|info.SizeLow)!=f.Length||info.Created!=f.CreationTimeUtc.ToFileTimeUtc()||info.Modified!=f.LastWriteTimeUtc.ToFileTimeUtc())return false;
+ string expected=@"\\?\"+path;
+ var name=new StringBuilder(expected.Length+2);
+ if(GetFinalPathNameByHandleW(h,name,(uint)name.Capacity,0)!=expected.Length||
+ !expected.Equals(name.ToString(),StringComparison.OrdinalIgnoreCase))return false;
+ byte delete=1;
+ return SetFileInformationByHandle(h,4,ref delete,1); // FileDispositionInfo
+ }
+ }
+ public class ProgressState {
+ public int Processed;
+ public volatile string Name="";
+ }
+ public static string Remove(List<Entry> entries,ProgressState state=null){
+ int done=0;long bytes=0;
+ var options=new ParallelOptions{MaxDegreeOfParallelism=4};
+ if(state==null)state=new ProgressState();
+ foreach(var e in entries){
+ state.Name=e.Name;
+ if(!Safe(e.Path)){Interlocked.Add(ref state.Processed,e.Files.Count);continue;}
+ Parallel.ForEach(e.Files,options,f=>{
  try{
- var cur=new FileInfo(Path.Combine(e.Path,f.Relative));
- if(!cur.FullName.StartsWith(e.Path+@"\",StringComparison.OrdinalIgnoreCase)||!Safe(cur.FullName)||(cur.Attributes&Skip)!=0||cur.Length!=f.Length||cur.LastWriteTimeUtc!=f.LastWriteTimeUtc||cur.CreationTimeUtc!=f.CreationTimeUtc){skipped++;continue;}
- using(var stream=new FileStream(cur.FullName,FileMode.Open,FileAccess.Read,FileShare.None,4096,FileOptions.DeleteOnClose)){}
- done++;bytes+=f.Length;
- }catch{skipped++;}}
+ if(DeleteSnapshot(e.Path,f)){Interlocked.Increment(ref done);Interlocked.Add(ref bytes,f.Length);}
+ }catch(IOException){}catch(UnauthorizedAccessException){}catch(ArgumentException){}catch(NotSupportedException){}
+ finally{Interlocked.Increment(ref state.Processed);}
+ });
+ }
+ int skipped=state.Processed-done;
+
  return App.T("Удалено файлов: ","Files deleted: ")+done+" ("+App.Fmt(bytes)+App.T("). Пропущено: ","). Skipped: ")+skipped+".";
  }
 }
+
+

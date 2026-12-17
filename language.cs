@@ -58,9 +58,9 @@ partial class App {
  Localize();
  var lang=Get<Button>("language");
  lang.Click+=(s,a)=>{
- var menu=new ContextMenu{PlacementTarget=lang,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,Background=B("#242839"),Foreground=B("#F5F5FF"),BorderBrush=B("#414563")};
+ var menu=new ContextMenu{PlacementTarget=lang,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,VerticalOffset=5,HasDropShadow=false,Template=(ControlTemplate)w.FindResource("LanguageMenu")};
  foreach(bool russian in new[]{true,false}){
- var opt=new MenuItem{Header=russian?"Русский":"English",IsChecked=ru==russian,MinWidth=130,Padding=new Thickness(9,6,9,6)};
+ var opt=new MenuItem{Header=russian?"Русский":"English",IsChecked=ru==russian,Cursor=System.Windows.Input.Cursors.Hand,Template=(ControlTemplate)w.FindResource("LanguageOption")};
  opt.Click+=(o,b)=>{
  ru=russian;Localize();Drive();Draw();
  Label("summary",T("Папок: ","Folders: ")+items.Count+T("    •    Файлов: ","    •    Files: ")+items.Sum(x=>x.Files.Count).ToString("N0"));
@@ -75,3 +75,4 @@ partial class App {
  Get<Button>("upgrade").Click+=async(s,a)=>{await Install();};
  }
 }
+

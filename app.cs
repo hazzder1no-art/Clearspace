@@ -138,7 +138,7 @@ partial class App {
 #endif
 #if TEST
  bool available=args.Contains("update");
- if(available){latest=new Release{tag_name="v1.1.4"};RefreshUpdate();}
+ if(available){latest=new Release{tag_name="v1.1.5"};RefreshUpdate();}
  var testButton=Get<Button>("upgrade");
  if(testButton.IsVisible!=available || (available && (!testButton.IsEnabled || (string)testButton.Content!=T("Обновить приложение","Update app"))))throw new Exception("Update visibility");
  w.UpdateLayout();var bmp=new RenderTargetBitmap((int)w.ActualWidth,(int)w.ActualHeight,96,96,PixelFormats.Pbgra32);bmp.Render(w);var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));using(var file=File.Create((ru?"ru":"en")+(available?"-update":"")+".png"))png.Save(file);w.Close();
@@ -147,6 +147,7 @@ partial class App {
  application.Run(w);
  }
 }
+
 
 
 

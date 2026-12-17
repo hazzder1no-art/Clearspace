@@ -85,8 +85,8 @@ class Cache {
  foreach(var a in new[]{new[]{"Steam",L+@"\Steam\htmlcache\Default"},new[]{"Spotify",L+@"\Spotify\Browser"},new[]{"Discord",R+@"\discord"},new[]{"Steam",L+@"\Steam\htmlcache"},new[]{"VS Code",R+@"\Code"},new[]{"Fluxer",R+@"\fluxer"}}){
  add(a[0],"Копии изображений и ресурсов интерфейса.",a[1]+@"\Cache\Cache_Data","Приложения");
  add(a[0]+" · скрипты","Следующий запуск может занять больше времени.",a[1]+@"\Code Cache","Приложения");}
- add("Telegram · файлы","Закройте Telegram. Локальные копии станут недоступны.",R+@"\Telegram Desktop\tdata\user_data\cache","Приложения");
- add("Telegram · медиа","Закройте Telegram. Медиа придётся загрузить заново.",R+@"\Telegram Desktop\tdata\user_data\media_cache","Приложения");
+ add("Telegram · файлы","Перед очисткой полностью закройте Telegram через трей.",R+@"\Telegram Desktop\tdata\user_data\cache","Приложения");
+ add("Telegram · медиа","Перед очисткой полностью закройте Telegram через трей.",R+@"\Telegram Desktop\tdata\user_data\media_cache","Приложения");
  add("Отчёты о сбоях","Файлы .dmp нужны для диагностики ошибок.",L+@"\CrashDumps","Система");
  add("Cursor · код","Кэш редактора создастся при следующем запуске.",R+@"\Cursor\CachedData","Приложения");
  add("VS Code · код","Кэш редактора создастся при следующем запуске.",R+@"\Code\CachedData","Приложения");

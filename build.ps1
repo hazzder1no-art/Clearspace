@@ -1,4 +1,4 @@
-param([switch]$Test,[switch]$Checks,[string]$Repo="",[string]$Version="1.1.5")
+﻿param([switch]$Test,[switch]$Checks,[string]$Repo="",[string]$Version="1.1.6")
 $ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
 if($Repo -and $Repo -cnotmatch '^[a-zA-Z0-9][a-zA-Z0-9-]*/[a-zA-Z0-9_.-]+\z'){throw "Invalid repository"}

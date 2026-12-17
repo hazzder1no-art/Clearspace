@@ -63,7 +63,7 @@ partial class App {
  var symbol=Txt(e.Icon,21,e.Color);symbol.FontFamily=new FontFamily("Segoe MDL2 Assets");symbol.HorizontalAlignment=HorizontalAlignment.Center;symbol.ToolTip=Translate(e.Group);
  desc.Children.Add(new Border{Width=42,Height=42,CornerRadius=new CornerRadius(12),Background=B("#19"+e.Color.Substring(1)),Child=symbol,Margin=new Thickness(0,0,13,0)});
  var title=new StackPanel{VerticalAlignment=VerticalAlignment.Center};title.Children.Add(Txt(Translate(e.Name),15,"#F5F5FF",true));
- var info=Txt(Translate(e.Info),13,"#A7AFC6");info.Margin=new Thickness(0,4,0,0);title.Children.Add(info);desc.Children.Add(title);put(desc,1);
+ var info=Txt(Translate(e.Info),13,e.Telegram?"#FFCA98":"#A7AFC6");info.Margin=new Thickness(0,4,0,0);title.Children.Add(info);desc.Children.Add(title);put(desc,1);
  string path=e.Path.Replace(Cache.L,"%LocalAppData%").Replace(Cache.R,"%AppData%");
  var folder=new StackPanel{VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,8,0)};
  folder.Children.Add(Txt(Path.GetFileName(path),14,"#D6DAEE"));
@@ -112,6 +112,60 @@ partial class App {
  cleaning=false;Label("loc0",T("Можно очистить","Available to clean"));busy=false;Get<Button>("language").IsEnabled=true;RefreshUpdate();foreach(string n in new[]{"scan","tabs","all","rows"})Get<UIElement>(n).IsEnabled=true;
  filter="Все";Draw();
  }
+ static List<Entry> pending;
+ static void HideReview(){
+ pending=null;
+ Get<Border>("shade").Visibility=Visibility.Collapsed;
+ Get<Grid>("mainView").IsEnabled=true;
+ Get<Button>("clean").Focus();
+ }
+ static void Review(){
+ if(busy||installing||pending!=null)return;
+ var selected=items.Where(x=>x.Selected).ToList();
+ if(selected.Count==0)return;
+ bool skip=selected.Any(x=>x.Telegram)&&Cache.TelegramRunning();
+ if(skip)selected.RemoveAll(x=>x.Telegram);
+ pending=selected;
+ bool blocked=selected.Count==0;
+ var list=Get<StackPanel>("reviewRows");list.Children.Clear();
+ foreach(var entry in selected){
+ var row=new DockPanel{Height=36,Margin=new Thickness(3,0,9,0)};
+ var value=Txt(Fmt(entry.Size),14,"#D8CBFF",true);
+ DockPanel.SetDock(value,Dock.Right);row.Children.Add(value);
+ var name=Txt(Translate(entry.Name),14,"#ECEEFC");
+ name.ToolTip=entry.Path;name.Margin=new Thickness(0,0,12,0);row.Children.Add(name);list.Children.Add(row);
+ }
+ Get<ScrollViewer>("reviewScroll").ScrollToTop();
+ Get<ScrollViewer>("reviewScroll").MaxHeight=Math.Max(78,Math.Min(188,w.ActualHeight-485));
+ Get<Border>("reviewList").Visibility=blocked?Visibility.Collapsed:Visibility.Visible;
+ Label("prompt",blocked?T("Закройте Telegram","Quit Telegram"):T("Подтвердите очистку","Review cleanup"));
+ Label("details",blocked?T("Приложение ещё запущено","The app is still running"):T("Файлов: ","Files: ")+selected.Sum(e=>e.Files.Count).ToString("N0")+"    ·    "+Fmt(selected.Sum(e=>e.Size)));
+ Label("irreversible",blocked?"":T("Файлы будут удалены без корзины.","Files will be deleted permanently."));
+ var tips=new List<string>();
+ if(skip)tips.Add(blocked?T("В трее нажмите правой кнопкой на значок Telegram, выберите «Выход» и повторите очистку.","Right-click Telegram in the system tray, choose Quit and try again."):T("Telegram запущен. Обе папки его кэша будут пропущены.","Telegram is running. Its cache will be skipped."));
+ if(selected.Any(e=>e.Telegram))tips.Add(T("Сохраните важные файлы Telegram отдельно. Не все медиа можно скачать повторно.","Save important Telegram files first. Some media may not be available to download again."));
+ if(selected.Any(e=>e.Dump))tips.Add(T("Отчёты о сбоях будут недоступны для диагностики.","Crash reports will no longer be available for troubleshooting."));
+ if(!blocked)tips.Add(T("Закройте выбранные приложения. Занятые и изменённые файлы будут пропущены.","Close the selected apps. Locked and modified files will be skipped."));
+ Label("caution",string.Join("\n",tips));
+ Get<Button>("cancel").Content=blocked?T("Понятно","Got it"):T("Отмена","Cancel");
+ Get<Button>("confirm").Content=T("Удалить ","Delete ")+Fmt(selected.Sum(e=>e.Size));
+ Get<Button>("confirm").Visibility=blocked?Visibility.Collapsed:Visibility.Visible;
+ Get<Button>("dismiss").ToolTip=T("Закрыть","Close");
+ Get<Grid>("mainView").IsEnabled=false;
+ Get<Border>("shade").Visibility=Visibility.Visible;
+ Get<Button>("cancel").Focus();
+ }
+ static void SetupReview(){
+ Get<Button>("clean").Click+=(s,a)=>Review();
+ Get<Button>("cancel").Click+=(s,a)=>HideReview();
+ Get<Button>("dismiss").Click+=(s,a)=>HideReview();
+ w.PreviewKeyDown+=(s,a)=>{if(pending!=null&&a.Key==System.Windows.Input.Key.Escape){a.Handled=true;HideReview();}};
+ Get<Button>("confirm").Click+=async(s,a)=>{
+ if(pending==null||pending.Count==0||busy)return;
+ var selection=pending;HideReview();await Run(selection);
+ };
+ }
+
  [STAThread] public static void Main(string[] args){
  ReadLanguage();
 #if TEST
@@ -127,20 +181,7 @@ partial class App {
  Get<Grid>("track").SizeChanged+=(s,a)=>Drive();
  Get<CheckBox>("all").Click+=(s,a)=>{foreach(var e in visible)if(e.Box.IsEnabled)e.Box.IsChecked=e.Selected=Get<CheckBox>("all").IsChecked==true;Update();};
  Get<Button>("scan").Click+=async(s,a)=>await Run();
- Get<Button>("clean").Click+=async(s,a)=>{
- var selected=items.Where(x=>x.Selected).ToList();
- if(selected.Any(x=>x.Telegram)&&Cache.TelegramRunning()){
- selected.RemoveAll(x=>x.Telegram);
- if(selected.Count==0){
- MessageBox.Show(w,T("Полностью закройте Telegram через значок в трее и повторите очистку.","Quit Telegram from the system tray and try again."),"Clearspace");return;
- }
- if(MessageBox.Show(w,T("Telegram запущен. Пропустить его кэш и продолжить с остальными папками?","Telegram is running. Skip its cache and continue with the other folders?"),"Clearspace",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
- }
- string warning="";
- if(selected.Any(x=>x.Telegram))warning+=T("\n\nTelegram: сохраните важные файлы отдельно. Некоторые медиа могут быть недоступны для повторной загрузки.","\n\nTelegram: save important files separately. Some media may no longer be available for download.");
- if(selected.Any(x=>x.Dump))warning+=T("\n\nОтчёты о сбоях больше не будут доступны для диагностики.","\n\nCrash dumps will no longer be available for troubleshooting.");
- if(MessageBox.Show(w,T("Удалить без корзины ","Permanently delete ")+Fmt(selected.Sum(x=>x.Size))+"?\n\n"+string.Join("\n",selected.Take(12).Select(x=>Translate(x.Name)+"  —  "+Fmt(x.Size)))+(selected.Count>12?T("\nЕщё папок: ","\nOther folders: ")+(selected.Count-12):"")+warning+T("\n\nЗакройте выбранные приложения. Занятые и изменённые файлы будут пропущены.","\n\nClose the selected apps. Locked and modified files will be skipped."),T("Подтверждение очистки","Confirm cleanup"),MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes)await Run(selected);
- };
+ SetupReview();
  w.Closing+=(s,a)=>{if(installing||cleaning)a.Cancel=true;};
  w.Loaded+=async(s,a)=>{await Run();
 #if !TEST
@@ -148,10 +189,15 @@ partial class App {
 #endif
 #if TEST
  bool available=args.Contains("update");
- if(available){latest=new Release{tag_name="v1.1.6"};RefreshUpdate();}
+ if(available){latest=new Release{tag_name="v1.1.7"};RefreshUpdate();}
  var testButton=Get<Button>("upgrade");
  if(testButton.IsVisible!=available || (available && (!testButton.IsEnabled || (string)testButton.Content!=T("Обновить приложение","Update app"))))throw new Exception("Update visibility");
- w.UpdateLayout();var bmp=new RenderTargetBitmap((int)w.ActualWidth,(int)w.ActualHeight,96,96,PixelFormats.Pbgra32);bmp.Render(w);var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));using(var file=File.Create((ru?"ru":"en")+(available?"-update":"")+".png"))png.Save(file);w.Close();
+ if(args.Contains("review")||args.Contains("blocked")){
+ foreach(var e in items)e.Selected=args.Contains("review")||e.Telegram;
+ Update();Draw();Review();
+ if(args.Contains("small")){w.Height=600;w.UpdateLayout();HideReview();Review();}
+ }
+ w.UpdateLayout();var bmp=new RenderTargetBitmap((int)w.ActualWidth,(int)w.ActualHeight,96,96,PixelFormats.Pbgra32);bmp.Render(w);var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));using(var file=File.Create((ru?"ru":"en")+(available?"-update":"")+(args.Contains("review")?"-review":args.Contains("blocked")?"-blocked":"")+(args.Contains("small")?"-small":"")+".png"))png.Save(file);w.Close();
 #endif
  };
  application.Run(w);

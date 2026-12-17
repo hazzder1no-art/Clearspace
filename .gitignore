@@ -1,0 +1,6 @@
+*.exe
+*.bak
+*.tmp
+config.g.cs
+fixture-*/
+.vs/

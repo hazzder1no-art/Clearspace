@@ -1,0 +1,33 @@
+name: Release Clearspace
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version number, for example 1.1.0'
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-latest
+    env:
+      NUMBER: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        shell: pwsh
+        run: |
+          ./build.ps1 -Version $env:NUMBER -Repo $env:GITHUB_REPOSITORY -Checks
+          Push-Location $env:LOCALAPPDATA
+          & "$env:GITHUB_WORKSPACE\Checks.exe"
+          Pop-Location
+          if ($LASTEXITCODE) {throw "Checks failed"}
+          ./build.ps1 -Version $env:NUMBER -Repo $env:GITHUB_REPOSITORY
+      - name: Publish stable release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$env:NUMBER" ./Clearspace.exe --title "Clearspace $env:NUMBER" --target $env:GITHUB_SHA --generate-notes --latest
+

@@ -1,3 +1,15 @@
+# Clearspace v1.1.8
+
+## English · Developer’s Telegram
+
+The new **Developer’s Telegram** button at the bottom of the window opens [@AIGPTMarket](https://t.me/AIGPTMarket). The label follows the app language. If Windows cannot open the link, Clearspace displays the address so you can open it in a browser.
+
+## Русский · Связь с разработчиком
+
+Внизу окна появилась кнопка **«Телеграмм разработчика»**. Она открывает [@AIGPTMarket](https://t.me/AIGPTMarket). Подпись меняется вместе с языком приложения. Если Windows не сможет открыть ссылку, Clearspace покажет адрес для перехода через браузер.
+
+---
+
 # Clearspace v1.1.7
 
 ## English · A new update panel

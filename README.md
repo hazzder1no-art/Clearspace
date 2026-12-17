@@ -22,6 +22,8 @@ Clearspace checks known cache folders in your Windows profile and lists the larg
 
 *Example scan with sample data. Your results depend on the apps you use.*
 
+The **Developer’s Telegram** button at the bottom opens [@AIGPTMarket](https://t.me/AIGPTMarket).
+
 ### Quick start
 
 1. [Download Clearspace.exe](https://github.com/hazzder1no-art/Clearspace/releases/latest/download/Clearspace.exe) to a writable folder and run it. No installer is needed.
@@ -67,6 +69,8 @@ Clearspace проверяет известные папки кэша в проф
 ![Русский интерфейс с выбранным кэшем Chrome и Steam](docs/ru.png)
 
 *На скриншоте демонстрационные данные. Результат зависит от того, какими приложениями вы пользуетесь.*
+
+Кнопка **«Телеграмм разработчика»** внизу окна открывает [@AIGPTMarket](https://t.me/AIGPTMarket).
 
 ### Как пользоваться
 
@@ -116,6 +120,6 @@ Windows x64 · .NET Framework 4.8 · PowerShell
 ./build.ps1
 ```
 
-Run tests in a writable folder on drive C. Local builds skip update checks unless you pass `-Repo owner/repo -Version 1.1.7`. To publish a release, run **Actions → Release Clearspace → Run workflow** with a higher version number.
+Run tests in a writable folder on drive C. Local builds skip update checks unless you pass `-Repo owner/repo -Version 1.1.8`. To publish a release, run **Actions → Release Clearspace → Run workflow** with a higher version number.
 
-Запускайте тесты в доступной для записи папке на диске C. Для локальной сборки с обновлениями укажите `-Repo владелец/репозиторий -Version 1.1.7`. Для выпуска новой версии выберите **Actions → Release Clearspace → Run workflow** и укажите больший номер версии без префикса v.
+Запускайте тесты в доступной для записи папке на диске C. Для локальной сборки с обновлениями укажите `-Repo владелец/репозиторий -Version 1.1.8`. Для выпуска новой версии выберите **Actions → Release Clearspace → Run workflow** и укажите больший номер версии без префикса v.

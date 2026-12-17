@@ -1,3 +1,41 @@
+# Clearspace v1.1.6
+
+## English · Review before cleanup
+
+This release includes all changes since v1.1.4, including the features developed in v1.1.5.
+
+### Added
+- Separate entries for Telegram Desktop files and media, Spotify’s browser cache, cached code in Cursor and VS Code, and old Yandex Browser cache folders.
+- Support for the Steam web cache under `htmlcache\Default`.
+- Optional cleanup of Windows crash reports. Only `.dmp` files directly inside `%LocalAppData%\CrashDumps` are included. Keep them if you need to investigate a crash.
+
+### Changed
+- A dark in-app panel replaces the Windows cleanup dialog. Review every selected folder, its size and the total file count. Press **Esc** to cancel.
+- Both Telegram entries remind you to quit the app from the system tray. If Telegram is running, Clearspace skips its cache and adjusts the total. If you selected only Telegram, it explains how to quit the app.
+- If the GitHub API is temporarily unavailable, Clearspace can check the public release page and offer a link for manual download. It retries the API once while the app stays open. Automatic installation still requires SHA-256 verification.
+
+**Before cleaning** — Deletion bypasses the Recycle Bin. Save important Telegram media separately because some files may no longer be available to download.
+
+---
+
+## Русский · Проверка перед очисткой
+
+В релиз вошли все изменения с v1.1.4, включая функции из промежуточной сборки v1.1.5.
+
+### Что добавили
+- Отдельные строки для файлов и медиа Telegram Desktop, браузерного кэша Spotify, кэша кода Cursor и VS Code и старых папок кэша Яндекс Браузера.
+- Поддержку веб-кэша Steam в папке `htmlcache\Default`.
+- Очистку отчётов о сбоях Windows по выбору пользователя. В список попадают только файлы `.dmp` в корне `%LocalAppData%\CrashDumps`. Если разбираетесь в причинах сбоя, сохраните эти отчёты.
+
+### Что изменили
+- Стандартное окно Windows заменили тёмной панелью внутри приложения. Перед удалением можно просмотреть весь список папок, размер каждой и общее количество файлов. Для отмены нажмите **Esc**.
+- В обеих строках Telegram появилось напоминание о выходе через системный трей. Если Telegram запущен, Clearspace пропускает его кэш и пересчитывает объём очистки. Если выбран только Telegram, программа подскажет, как его закрыть.
+- Если API GitHub временно недоступен, Clearspace может проверить версию на публичной странице релиза и предложить ссылку для ручного скачивания. Пока приложение открыто, оно один раз повторит запрос к API. Для автоматической установки по-прежнему нужна проверка SHA-256.
+
+**Перед очисткой** — Файлы удаляются без корзины. Сохраните важные медиа из Telegram отдельно, поскольку некоторые из них может быть невозможно скачать повторно.
+
+---
+
 # Clearspace v1.1.4
 
 ## English · Faster cleanup and live progress

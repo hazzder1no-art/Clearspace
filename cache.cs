@@ -42,23 +42,26 @@ class Cache {
  if(depth>32||!Safe(dir)){e.Partial=true;return;}
  try{
  DirectoryInfo d=new DirectoryInfo(dir);
- foreach(var f in d.EnumerateFiles()){
+ foreach(var item in d.EnumerateFileSystemInfos()){
+ if((item.Attributes&Skip)!=0)continue;
+ var f=item as FileInfo;
+ if(f==null){if(!e.Temp)Read(e,item.FullName,depth+1);continue;}
  try{
- if((f.Attributes&Skip)!=0 || (e.Temp && (!f.Extension.Equals(".tmp",StringComparison.OrdinalIgnoreCase)||f.LastWriteTimeUtc>DateTime.UtcNow.AddDays(-7)||f.CreationTimeUtc>DateTime.UtcNow.AddDays(-7))))continue;
+ if(e.Temp && (!f.Extension.Equals(".tmp",StringComparison.OrdinalIgnoreCase)||f.LastWriteTimeUtc>DateTime.UtcNow.AddDays(-7)||f.CreationTimeUtc>DateTime.UtcNow.AddDays(-7)))continue;
  e.Files.Add(new Snapshot{Relative=f.FullName.Substring(e.Path.Length+1),Length=f.Length,LastWriteTimeUtc=f.LastWriteTimeUtc,CreationTimeUtc=f.CreationTimeUtc});
  e.Size+=f.Length;
  }catch{e.Partial=true;}}
- if(!e.Temp)foreach(var sub in d.EnumerateDirectories())if((sub.Attributes&Skip)==0)Read(e,sub.FullName,depth+1);
+
  }catch{e.Partial=true;}
  }
  public static List<Entry> Scan(){
  var list=new List<Entry>();
  Action<string,string,string,string> add=(name,info,path,g)=>{
- if(!Directory.Exists(path)||!Safe(path))return;
+ if(!Directory.Exists(path))return;
  var e=new Entry{Name=name,Info=info,Path=path,Group=g,Temp=path==L+@"\Temp",
  Icon=g=="Браузеры"?"\uE774":g=="Графика"?"\uE7F4":g=="Система"?"\uE8B7":"\uECAA",
  Color=g=="Браузеры"?"#83C3FF":g=="Графика"?"#82E3C5":g=="Система"?"#FFC484":"#BEA6FF"};
- Read(e,path);if(e.Files.Count>0||e.Partial)list.Add(e);
+ list.Add(e);
  };
  foreach(var b in new[]{new[]{"Google Chrome",@"\Google\Chrome\User Data"},new[]{"Microsoft Edge",@"\Microsoft\Edge\User Data"},new[]{"Яндекс Браузер",@"\Yandex\YandexBrowser\User Data"},new[]{"Brave",@"\BraveSoftware\Brave-Browser\User Data"},new[]{"Firefox",@"\Mozilla\Firefox\Profiles"}}){
  string baseDir=L+b[1];if(!Safe(baseDir))continue;
@@ -79,7 +82,8 @@ class Cache {
  add("Временные файлы","Только файлы .tmp старше 7 дней без вложенных папок.",L+@"\Temp","Система");
  add("pip · пакеты Python","При установке пакеты скачаются заново.",L+@"\pip\Cache\http-v2","Приложения");
  add("npm · пакеты Node.js","При установке зависимости скачаются заново.",L+@"\npm-cache\_cacache","Приложения");
- return list.OrderByDescending(x=>x.Size).ToList();
+ Parallel.ForEach(list,new ParallelOptions{MaxDegreeOfParallelism=Math.Min(3,Environment.ProcessorCount)},e=>Read(e,e.Path));
+ return list.Where(e=>e.Files.Count>0||e.Partial).OrderByDescending(x=>x.Size).ToList();
  }
  // Query and delete through the same exclusive handle. Never follow a final symlink.
  [StructLayout(LayoutKind.Sequential, Pack=4)]
@@ -96,7 +100,7 @@ class Cache {
  static extern uint GetFinalPathNameByHandleW(SafeFileHandle h,StringBuilder name,uint size,uint flags);
  [DllImport("kernel32.dll")]
  static extern bool SetFileInformationByHandle(SafeFileHandle h,int type,ref byte value,uint size);
- static bool DeleteSnapshot(string root,Snapshot f){
+ static bool DeleteSnapshot(string root,Snapshot f,StringBuilder name){
  const uint Delete=0x10000,ReadAttributes=0x80,OpenExisting=3,OpenReparsePoint=0x00200000;
  string path=Path.GetFullPath(Path.Combine(root,f.Relative));
  if(!path.StartsWith(root+@"\",StringComparison.Ordinal)||path.IndexOf(':',2)>=0)return false;
@@ -106,7 +110,7 @@ class Cache {
  if(!GetFileInformationByHandle(h,out info)||(info.Attributes&(Skip|FileAttributes.Directory))!=0||info.Links!=1||
  (((long)info.SizeHigh<<32)|info.SizeLow)!=f.Length||info.Created!=f.CreationTimeUtc.ToFileTimeUtc()||info.Modified!=f.LastWriteTimeUtc.ToFileTimeUtc())return false;
  string expected=@"\\?\"+path;
- var name=new StringBuilder(expected.Length+2);
+ name.Clear();name.EnsureCapacity(expected.Length+2);
  if(GetFinalPathNameByHandleW(h,name,(uint)name.Capacity,0)!=expected.Length||
  !expected.Equals(name.ToString(),StringComparison.OrdinalIgnoreCase))return false;
  byte delete=1;
@@ -119,22 +123,24 @@ class Cache {
  }
  public static string Remove(List<Entry> entries,ProgressState state=null){
  int done=0;long bytes=0;
- var options=new ParallelOptions{MaxDegreeOfParallelism=4};
+ var options=new ParallelOptions{MaxDegreeOfParallelism=Math.Min(8,Environment.ProcessorCount)};
  if(state==null)state=new ProgressState();
  foreach(var e in entries){
  state.Name=e.Name;
  if(!Safe(e.Path)){Interlocked.Add(ref state.Processed,e.Files.Count);continue;}
- Parallel.ForEach(e.Files,options,f=>{
+ Parallel.ForEach(e.Files,options,()=>new StringBuilder(300),(f,loop,name)=>{
  try{
- if(DeleteSnapshot(e.Path,f)){Interlocked.Increment(ref done);Interlocked.Add(ref bytes,f.Length);}
+ if(DeleteSnapshot(e.Path,f,name)){Interlocked.Increment(ref done);Interlocked.Add(ref bytes,f.Length);}
  }catch(IOException){}catch(UnauthorizedAccessException){}catch(ArgumentException){}catch(NotSupportedException){}
  finally{Interlocked.Increment(ref state.Processed);}
- });
+ return name;
+ },name=>{});
  }
  int skipped=state.Processed-done;
 
  return App.T("Удалено файлов: ","Files deleted: ")+done+" ("+App.Fmt(bytes)+App.T("). Пропущено: ","). Skipped: ")+skipped+".";
  }
 }
+
 
 

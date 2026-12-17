@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Globalization;
 using System.Windows;
@@ -36,6 +36,16 @@ partial class App {
  s=s.Replace("Только файлы .tmp старше 7 дней без вложенных папок.","Only .tmp files older than 7 days, excluding subfolders.");
  s=s.Replace("При установке пакеты скачаются заново.","Packages will download again during installation.");
  s=s.Replace("При установке зависимости скачаются заново.","Dependencies will download again during installation.");
+ s=s.Replace(" · старый кэш"," · old cache");
+ s=s.Replace("Предыдущие копии страниц и изображений.","Older copies of web pages and images.");
+ s=s.Replace("Telegram · файлы","Telegram · files");
+ s=s.Replace("Telegram · медиа","Telegram · media");
+ s=s.Replace("Закройте Telegram. Локальные копии станут недоступны.","Quit Telegram. Local copies will no longer be available.");
+ s=s.Replace("Закройте Telegram. Медиа придётся загрузить заново.","Quit Telegram. Media will need to be downloaded again.");
+ s=s.Replace("Отчёты о сбоях","Crash reports");
+ s=s.Replace("Файлы .dmp нужны для диагностики ошибок.","Keep .dmp files if you need to diagnose crashes.");
+ s=s.Replace(" · код"," · compiled code");
+ s=s.Replace("Кэш редактора создастся при следующем запуске.","The editor will rebuild its cache on the next launch.");
  return s;
  }
  static void Localize(){

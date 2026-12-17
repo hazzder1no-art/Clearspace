@@ -1,4 +1,4 @@
-param([switch]$Test,[switch]$Checks,[string]$Repo="",[string]$Version="1.1.4")
+param([switch]$Test,[switch]$Checks,[string]$Repo="",[string]$Version="1.1.5")
 $ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
 if($Repo -and $Repo -cnotmatch '^[a-zA-Z0-9][a-zA-Z0-9-]*/[a-zA-Z0-9_.-]+\z'){throw "Invalid repository"}
@@ -13,6 +13,7 @@ static class Build {public static readonly string Repo="$Repo",Number="$Version"
 "@ | Set-Content -Encoding utf8 config.g.cs
 & "$fx\csc.exe" /nologo /codepage:65001 /optimize+ /win32icon:app.ico /resource:ui.xaml,ui.xaml /r:System.Xaml.dll /r:System.Web.Extensions.dll /r:"$fx\WPF\WindowsBase.dll" /r:"$fx\WPF\PresentationFramework.dll" /r:"$fx\WPF\PresentationCore.dll" @opts app.cs cache.cs language.cs updates.cs config.g.cs
 if($LASTEXITCODE){throw "Compilation failed"}
+
 
 
 

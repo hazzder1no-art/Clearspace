@@ -48,6 +48,34 @@ class Release {
  }}
  throw new InvalidDataException();
  }
+ internal static Release FromRedirect(string location,string repo,string current){
+ string prefix="https://github.com/"+repo+"/releases/tag/v";
+ if(location==null||!location.StartsWith(prefix,StringComparison.OrdinalIgnoreCase))return null;
+ string number=location.Substring(prefix.Length);
+ Version v;
+ if(!Regex.IsMatch(number,@"^[0-9]+\.[0-9]+\.[0-9]+\z")||!Version.TryParse(number,out v)||v<=new Version(current))return null;
+ return new Release{tag_name="v"+number};
+ }
+ internal static Release PublicPage(){
+ var req=(HttpWebRequest)WebRequest.Create("https://github.com/"+Build.Repo+"/releases/latest");
+ req.Method="HEAD";req.UserAgent="Clearspace/"+Build.Number;
+ req.AllowAutoRedirect=false;req.Timeout=10000;
+ using(var response=(HttpWebResponse)req.GetResponse()){
+ if(response.StatusCode!=HttpStatusCode.Redirect)return null;
+ return FromRedirect(response.Headers["Location"],Build.Repo,Build.Number);
+ }
+ }
+ internal static TimeSpan RetryDelay(WebException error){
+ var response=error.Response as HttpWebResponse;
+ long epoch;
+ if(response!=null&&long.TryParse(response.Headers["X-RateLimit-Reset"],out epoch)&&epoch>0&&epoch<4102444800){
+ var delay=DateTimeOffset.FromUnixTimeSeconds(epoch)-DateTimeOffset.UtcNow+TimeSpan.FromSeconds(10);
+ if(delay.TotalSeconds>=30&&delay.TotalMinutes<=65)return delay;
+ }
+ return TimeSpan.FromMinutes(5);
+ }
+
+
  public static Release Latest(){
  ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
  return Parse(System.Text.Encoding.UTF8.GetString(Download("https://api.github.com/repos/"+Build.Repo+"/releases/latest",1024*1024)),Build.Repo,Build.Number);
@@ -79,21 +107,47 @@ partial class App {
  b.Visibility=latest==null?Visibility.Collapsed:Visibility.Visible;
  b.IsEnabled=latest!=null&&!busy&&!installing;
  b.Content=installing?T("Установка…","Installing…"):T("Обновить приложение","Update app");
- b.ToolTip=latest==null?null:"Clearspace "+latest.tag_name;
+ b.ToolTip=latest==null?null:"Clearspace "+latest.tag_name+(latest.FileAsset==null?T(" · Ссылка на релиз"," · Release link"):"");
  b.Background=B("#85E6D0");
  b.Foreground=B("#151A2B");
  }
  static async Task Check(){
- try{latest=await Task.Run(()=>Release.Latest());}
- catch{latest=null;}
- RefreshUpdate();
+ for(int attempt=0;attempt<2;attempt++){
+ TimeSpan retry=TimeSpan.FromMinutes(5);
+ try{
+ var result=await Task.Run(()=>Release.Latest());
+ if(!installing){latest=result;RefreshUpdate();}
+ return;
+ }catch(WebException ex){
+ retry=Release.RetryDelay(ex);
+ if(ex.Response!=null)ex.Response.Dispose();
+ }catch(Exception){return;}
+ if(attempt!=0||installing)return;
+ try{
+ var page=await Task.Run(()=>Release.PublicPage());
+ if(page!=null&&!installing){latest=page;RefreshUpdate();}
+ }catch(WebException ex){if(ex.Response!=null)ex.Response.Dispose();}
+ catch(Exception){return;}
+ await Task.Delay(retry);
+ if(installing||!w.IsVisible)return;
  }
-  static async Task Install(){
+ }
+ static async Task Install(){
  if(busy||installing||latest==null)return;
+ var chosen=latest;
+ if(chosen.FileAsset==null){
+ string link="https://github.com/"+Build.Repo+"/releases/tag/"+chosen.tag_name;
+ if(MessageBox.Show(w,T("Доступна версия ","Version ")+chosen.tag_name+T(". Автоматическая установка временно недоступна. Скопировать ссылку на релиз?", " is available. Automatic installation is temporarily unavailable. Copy the release link?")+"\n\n"+link,"Clearspace",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes){
+ try{Clipboard.SetText(link);}catch{MessageBox.Show(w,link,"Clearspace");}
+ }
+ return;
+ }
+
  if(MessageBox.Show(w,T("Скачать и установить ","Download and install ")+latest.tag_name+T(" из "," from ")+Build.Repo+T("?\nClearspace перезапустится. Выбор папок сбросится.","?\nClearspace will restart and clear your selection."),"Clearspace",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
  installing=true;RefreshUpdate();w.IsEnabled=false;
- try{await Task.Run(()=>latest.Install());installing=false;w.Close();}
+ try{await Task.Run(()=>chosen.Install());installing=false;w.Close();}
  catch{installing=false;w.IsEnabled=true;RefreshUpdate();MessageBox.Show(w,T("Не удалось установить обновление. Проверьте доступ к папке или скачайте релиз вручную.","Update failed. Check folder permissions or download the release manually.")+"\nhttps://github.com/"+Build.Repo+"/releases/latest","Clearspace");}
  }
 }
+
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -129,7 +129,17 @@ partial class App {
  Get<Button>("scan").Click+=async(s,a)=>await Run();
  Get<Button>("clean").Click+=async(s,a)=>{
  var selected=items.Where(x=>x.Selected).ToList();
- if(MessageBox.Show(w,T("Удалить без корзины ","Permanently delete ")+Fmt(selected.Sum(x=>x.Size))+"?\n\n"+string.Join("\n",selected.Take(12).Select(x=>Translate(x.Name)+"  —  "+Fmt(x.Size)))+(selected.Count>12?T("\nЕщё папок: ","\nOther folders: ")+(selected.Count-12):"")+T("\n\nЗакройте выбранные приложения. Занятые и изменённые файлы будут пропущены.","\n\nClose the selected apps. Locked and modified files will be skipped."),T("Подтверждение очистки","Confirm cleanup"),MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes)await Run(selected);
+ if(selected.Any(x=>x.Telegram)&&Cache.TelegramRunning()){
+ selected.RemoveAll(x=>x.Telegram);
+ if(selected.Count==0){
+ MessageBox.Show(w,T("Полностью закройте Telegram через значок в трее и повторите очистку.","Quit Telegram from the system tray and try again."),"Clearspace");return;
+ }
+ if(MessageBox.Show(w,T("Telegram запущен. Пропустить его кэш и продолжить с остальными папками?","Telegram is running. Skip its cache and continue with the other folders?"),"Clearspace",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+ }
+ string warning="";
+ if(selected.Any(x=>x.Telegram))warning+=T("\n\nTelegram: сохраните важные файлы отдельно. Некоторые медиа могут быть недоступны для повторной загрузки.","\n\nTelegram: save important files separately. Some media may no longer be available for download.");
+ if(selected.Any(x=>x.Dump))warning+=T("\n\nОтчёты о сбоях больше не будут доступны для диагностики.","\n\nCrash dumps will no longer be available for troubleshooting.");
+ if(MessageBox.Show(w,T("Удалить без корзины ","Permanently delete ")+Fmt(selected.Sum(x=>x.Size))+"?\n\n"+string.Join("\n",selected.Take(12).Select(x=>Translate(x.Name)+"  —  "+Fmt(x.Size)))+(selected.Count>12?T("\nЕщё папок: ","\nOther folders: ")+(selected.Count-12):"")+warning+T("\n\nЗакройте выбранные приложения. Занятые и изменённые файлы будут пропущены.","\n\nClose the selected apps. Locked and modified files will be skipped."),T("Подтверждение очистки","Confirm cleanup"),MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes)await Run(selected);
  };
  w.Closing+=(s,a)=>{if(installing||cleaning)a.Cancel=true;};
  w.Loaded+=async(s,a)=>{await Run();
@@ -138,7 +148,7 @@ partial class App {
 #endif
 #if TEST
  bool available=args.Contains("update");
- if(available){latest=new Release{tag_name="v1.1.5"};RefreshUpdate();}
+ if(available){latest=new Release{tag_name="v1.1.6"};RefreshUpdate();}
  var testButton=Get<Button>("upgrade");
  if(testButton.IsVisible!=available || (available && (!testButton.IsEnabled || (string)testButton.Content!=T("Обновить приложение","Update app"))))throw new Exception("Update visibility");
  w.UpdateLayout();var bmp=new RenderTargetBitmap((int)w.ActualWidth,(int)w.ActualHeight,96,96,PixelFormats.Pbgra32);bmp.Render(w);var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));using(var file=File.Create((ru?"ru":"en")+(available?"-update":"")+".png"))png.Save(file);w.Close();
@@ -147,6 +157,7 @@ partial class App {
  application.Run(w);
  }
 }
+
 
 
 

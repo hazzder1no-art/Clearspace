@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using System.Text;
 using System.Threading;
@@ -24,7 +24,7 @@ class Entry {
  public string Name,Info,Path,Group,Icon,Color;
  public List<Snapshot> Files=new List<Snapshot>();
  public long Size;
- public bool Selected,Partial,Temp;
+ public bool Selected,Partial,Temp,Dump,Telegram;
  public CheckBox Box;
 }
 class Cache {
@@ -45,8 +45,9 @@ class Cache {
  foreach(var item in d.EnumerateFileSystemInfos()){
  if((item.Attributes&Skip)!=0)continue;
  var f=item as FileInfo;
- if(f==null){if(!e.Temp)Read(e,item.FullName,depth+1);continue;}
+ if(f==null){if(!e.Temp&&!e.Dump)Read(e,item.FullName,depth+1);continue;}
  try{
+ if(e.Dump&&!f.Extension.Equals(".dmp",StringComparison.OrdinalIgnoreCase))continue;
  if(e.Temp && (!f.Extension.Equals(".tmp",StringComparison.OrdinalIgnoreCase)||f.LastWriteTimeUtc>DateTime.UtcNow.AddDays(-7)||f.CreationTimeUtc>DateTime.UtcNow.AddDays(-7)))continue;
  e.Files.Add(new Snapshot{Relative=f.FullName.Substring(e.Path.Length+1),Length=f.Length,LastWriteTimeUtc=f.LastWriteTimeUtc,CreationTimeUtc=f.CreationTimeUtc});
  e.Size+=f.Length;
@@ -61,6 +62,8 @@ class Cache {
  var e=new Entry{Name=name,Info=info,Path=path,Group=g,Temp=path==L+@"\Temp",
  Icon=g=="Браузеры"?"\uE774":g=="Графика"?"\uE7F4":g=="Система"?"\uE8B7":"\uECAA",
  Color=g=="Браузеры"?"#83C3FF":g=="Графика"?"#82E3C5":g=="Система"?"#FFC484":"#BEA6FF"};
+ e.Dump=path==L+@"\CrashDumps";
+ e.Telegram=path==R+@"\Telegram Desktop\tdata\user_data\cache"||path==R+@"\Telegram Desktop\tdata\user_data\media_cache";
  list.Add(e);
  };
  foreach(var b in new[]{new[]{"Google Chrome",@"\Google\Chrome\User Data"},new[]{"Microsoft Edge",@"\Microsoft\Edge\User Data"},new[]{"Яндекс Браузер",@"\Yandex\YandexBrowser\User Data"},new[]{"Brave",@"\BraveSoftware\Brave-Browser\User Data"},new[]{"Firefox",@"\Mozilla\Firefox\Profiles"}}){
@@ -70,12 +73,23 @@ class Cache {
  if(!ff&&p.Name!="Default"&&!System.Text.RegularExpressions.Regex.IsMatch(p.Name,@"^Profile \d+$"))continue;
  string n=b[0]+(p.Name=="Default"||ff?"":" · "+p.Name);
  add(n,"Копии страниц и изображений загрузятся заново.",p.FullName+(ff?@"\cache2\entries":@"\Cache\Cache_Data"),"Браузеры");
+ if(b[0]=="Яндекс Браузер"){
+ string cacheRoot=p.FullName+@"\Cache";
+ if(Safe(cacheRoot))foreach(var old in new DirectoryInfo(cacheRoot).EnumerateDirectories("old_Cache_Data_*")){
+ if(System.Text.RegularExpressions.Regex.IsMatch(old.Name,@"^old_Cache_Data_[0-9]{3}\z"))
+ add(n+" · старый кэш","Предыдущие копии страниц и изображений.",old.FullName,"Браузеры");
+ }}
  if(!ff)add(n+" · скрипты","Сайты заново подготовят код при открытии.",p.FullName+@"\Code Cache","Браузеры");
  }}catch(IOException){}catch(UnauthorizedAccessException){}
  }
- foreach(var a in new[]{new[]{"Discord",R+@"\discord"},new[]{"Steam",L+@"\Steam\htmlcache"},new[]{"VS Code",R+@"\Code"},new[]{"Fluxer",R+@"\fluxer"}}){
+ foreach(var a in new[]{new[]{"Steam",L+@"\Steam\htmlcache\Default"},new[]{"Spotify",L+@"\Spotify\Browser"},new[]{"Discord",R+@"\discord"},new[]{"Steam",L+@"\Steam\htmlcache"},new[]{"VS Code",R+@"\Code"},new[]{"Fluxer",R+@"\fluxer"}}){
  add(a[0],"Копии изображений и ресурсов интерфейса.",a[1]+@"\Cache\Cache_Data","Приложения");
  add(a[0]+" · скрипты","Следующий запуск может занять больше времени.",a[1]+@"\Code Cache","Приложения");}
+ add("Telegram · файлы","Закройте Telegram. Локальные копии станут недоступны.",R+@"\Telegram Desktop\tdata\user_data\cache","Приложения");
+ add("Telegram · медиа","Закройте Telegram. Медиа придётся загрузить заново.",R+@"\Telegram Desktop\tdata\user_data\media_cache","Приложения");
+ add("Отчёты о сбоях","Файлы .dmp нужны для диагностики ошибок.",L+@"\CrashDumps","Система");
+ add("Cursor · код","Кэш редактора создастся при следующем запуске.",R+@"\Cursor\CachedData","Приложения");
+ add("VS Code · код","Кэш редактора создастся при следующем запуске.",R+@"\Code\CachedData","Приложения");
  add("DirectX","Шейдеры игр. Возможны задержки при первом запуске.",L+@"\D3DSCache","Графика");
  add("NVIDIA · DirectX","Играм придётся заново собрать шейдеры.",L+@"\NVIDIA\DXCache","Графика");
  add("NVIDIA · OpenGL","Кэш графики игр и 3D-приложений создастся заново.",L+@"\NVIDIA\GLCache","Графика");
@@ -117,6 +131,13 @@ class Cache {
  return SetFileInformationByHandle(h,4,ref delete,1); // FileDispositionInfo
  }
  }
+ internal static bool TelegramRunning(){
+ try{
+ var processes=Process.GetProcessesByName("Telegram");
+ foreach(var process in processes)process.Dispose();
+ return processes.Length!=0;
+ }catch{return true;}
+ }
  public class ProgressState {
  public int Processed;
  public volatile string Name="";
@@ -127,7 +148,7 @@ class Cache {
  if(state==null)state=new ProgressState();
  foreach(var e in entries){
  state.Name=e.Name;
- if(!Safe(e.Path)){Interlocked.Add(ref state.Processed,e.Files.Count);continue;}
+ if((e.Telegram&&TelegramRunning())||!Safe(e.Path)){Interlocked.Add(ref state.Processed,e.Files.Count);continue;}
  Parallel.ForEach(e.Files,options,()=>new StringBuilder(300),(f,loop,name)=>{
  try{
  if(DeleteSnapshot(e.Path,f,name)){Interlocked.Increment(ref done);Interlocked.Add(ref bytes,f.Length);}

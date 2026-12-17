@@ -10,7 +10,7 @@
 
 Windows x64 &nbsp; · &nbsp; .NET Framework 4.8 &nbsp; · &nbsp; English / Русский
 
-[English](#english) &nbsp; · &nbsp; [Русский](#русский) &nbsp; · &nbsp; [Report an issue / Сообщить об ошибке](https://github.com/hazzder1no-art/Clearspace/issues)
+[Changelog / Что нового](CHANGELOG.md) &nbsp; · &nbsp; [English](#english) &nbsp; · &nbsp; [Русский](#русский) &nbsp; · &nbsp; [Report an issue / Сообщить об ошибке](https://github.com/hazzder1no-art/Clearspace/issues)
 
 </div>
 
@@ -86,6 +86,6 @@ Windows x64 · .NET Framework 4.8 · PowerShell
 ./build.ps1
 ```
 
-Run tests in a writable folder on drive C. Local builds skip update checks unless you pass `-Repo owner/repo -Version 1.1.1`. To publish a release, run **Actions → Release Clearspace → Run workflow** with a higher version number.
+Run tests in a writable folder on drive C. Local builds skip update checks unless you pass `-Repo owner/repo -Version 1.1.3`. To publish a release, run **Actions → Release Clearspace → Run workflow** with a higher version number.
 
-Запускайте тесты в доступной для записи папке на диске C. Для локальной сборки с обновлениями укажите `-Repo владелец/репозиторий -Version 1.1.1`. Для выпуска новой версии выберите **Actions → Release Clearspace → Run workflow** и укажите больший номер версии без префикса v.
+Запускайте тесты в доступной для записи папке на диске C. Для локальной сборки с обновлениями укажите `-Repo владелец/репозиторий -Version 1.1.3`. Для выпуска новой версии выберите **Actions → Release Clearspace → Run workflow** и укажите больший номер версии без префикса v.

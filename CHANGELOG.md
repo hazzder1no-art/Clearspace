@@ -1,3 +1,23 @@
+# Clearspace v1.1.7
+
+## English · A new update panel
+
+- Compare the installed and available versions side by side. The dark panel shows the GitHub repository and download size when available.
+- Choose **Download and install** or **Later**. Press **Esc** to dismiss the panel without changing your folder selection.
+- Download status, installation errors and manual download instructions now appear in the same panel. SHA-256 verification is unchanged.
+
+**Upgrading from v1.1.6 or earlier?** Your current version displays the old dialog during this upgrade. The new panel will appear the next time an update is available.
+
+## Русский · Новое окно обновления
+
+- На тёмной панели рядом показаны установленная и новая версии. Также видны репозиторий GitHub и размер загрузки, если он известен.
+- Выберите **«Скачать и установить»** или **«Позже»**. Клавиша **Esc** закрывает окно и сохраняет выбор папок.
+- Статус установки, сообщения об ошибках и инструкции для ручного скачивания теперь появляются в этой же панели. Проверка SHA-256 сохранена.
+
+**Если у вас v1.1.6 или более ранняя версия**, при переходе на v1.1.7 вы ещё увидите старое окно. Новая панель появится при следующем доступном обновлении.
+
+---
+
 # Clearspace v1.1.6
 
 ## English · Review before cleanup

@@ -1,4 +1,4 @@
-﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Clearspace" Width="1200" Height="780" MinWidth="990" MinHeight="600" WindowStartupLocation="CenterScreen" Background="#10121B" Foreground="#F6F6FF" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Clearspace" Width="1200" Height="780" MinWidth="990" MinHeight="600" WindowStartupLocation="CenterScreen" Background="#10121B" Foreground="#F6F6FF" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
 <WindowChrome.WindowChrome><WindowChrome CaptionHeight="46" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"/></WindowChrome.WindowChrome>
 <Window.Resources>
 <ControlTemplate x:Key="LanguageMenu" TargetType="ContextMenu">
@@ -100,7 +100,34 @@
   </Grid>
  </Border>
 </Border>
+<Border Name="updateShade" Visibility="Collapsed" Background="#B7080A14" WindowChrome.IsHitTestVisibleInChrome="True" KeyboardNavigation.TabNavigation="Cycle">
+ <Border Width="510" VerticalAlignment="Center" CornerRadius="22" BorderBrush="#494960" BorderThickness="1" Padding="26,24">
+  <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint=".45,1"><GradientStop Color="#292943"/><GradientStop Color="#1C1F30" Offset=".55"/><GradientStop Color="#191C2A" Offset="1"/></LinearGradientBrush></Border.Background>
+  <StackPanel>
+   <DockPanel>
+    <Button Name="updateClose" DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Content="&#xE8BB;" FontSize="13" VerticalAlignment="Top" Padding="9"/>
+    <Border Width="50" Height="50" CornerRadius="15" Background="#284348" Margin="0,0,15,0">
+     <Path Stroke="#85E6D0" StrokeThickness="2.2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" HorizontalAlignment="Center" Data="M12,1 L12,16 M5,9 L12,16 19,9 M1,16 L1,20 Q1,23 4,23 L20,23 Q23,23 23,20 L23,16"/>
+    </Border>
+    <StackPanel VerticalAlignment="Center"><TextBlock Name="updateHeading" FontSize="21" FontWeight="SemiBold"/><TextBlock Name="updateSource" FontSize="13" Foreground="#B6BDD5" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/></StackPanel>
+   </DockPanel>
+   <Border Background="#131624" BorderBrush="#333749" BorderThickness="1" CornerRadius="14" Padding="15,15" Margin="0,22,0,16">
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="40"/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <StackPanel HorizontalAlignment="Center"><TextBlock Name="currentTitle" FontSize="13" Foreground="#ACB4CE"/><TextBlock Name="currentValue" FontWeight="SemiBold" HorizontalAlignment="Center" FontSize="23" Margin="0,3,0,0"/></StackPanel>
+     <Path Grid.Column="1" Data="M0,8 L23,8 M15,0 L23,8 15,16" Stroke="#A693F4" StrokeLineJoin="Round" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     <StackPanel Grid.Column="2" HorizontalAlignment="Center"><TextBlock Name="newTitle" FontSize="13" Foreground="#ACB4CE"/><TextBlock Name="newValue" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="#85E6D0" FontSize="23" Margin="0,3,0,0"/></StackPanel>
+    </Grid>
+   </Border>
+   <TextBlock Name="updateHint" Foreground="#D2D7E8" LineHeight="21" TextWrapping="Wrap"/>
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+    <Button Name="later" Background="#2D3247" Foreground="#E8EBF5" Padding="21,12" Margin="0,0,10,0"/>
+    <Button Name="installNow" Background="#85E6D0" Foreground="#111F23" FontWeight="SemiBold" Padding="22,12"/>
+   </StackPanel>
+  </StackPanel>
+ </Border>
+</Border>
 </Grid></Window>
+
 
 
 

@@ -132,22 +132,67 @@ partial class App {
  if(installing||!w.IsVisible)return;
  }
  }
+ static Release displayed;
+ static bool manualDownload;
+ static void CloseUpdate(){
+ if(installing||displayed==null)return;
+ displayed=null;
+ Get<Border>("updateShade").Visibility=Visibility.Collapsed;
+ Get<Grid>("mainView").IsEnabled=true;
+ Get<Button>("upgrade").Focus();
+ }
+ static void SetupUpdate(){
+ Get<Button>("upgrade").Click+=(s,a)=>ShowUpdate();
+ Get<Button>("later").Click+=(s,a)=>CloseUpdate();
+ Get<Button>("updateClose").Click+=(s,a)=>CloseUpdate();
+ Get<Button>("installNow").Click+=async(s,a)=>await Install();
+ w.PreviewKeyDown+=(s,a)=>{
+ if(displayed!=null&&a.Key==System.Windows.Input.Key.Escape){a.Handled=true;CloseUpdate();}
+ };
+ }
+ static void ShowUpdate(){
+ if(busy||installing||latest==null||pending!=null||displayed!=null)return;
+ displayed=latest;
+ manualDownload=displayed.FileAsset==null;
+ Label("updateHeading",T("Доступно обновление","Update available"));
+ Label("updateSource","GitHub  ·  "+Build.Repo+(manualDownload?"":"  ·  "+Fmt(displayed.FileAsset.size)));
+ Get<TextBlock>("updateSource").ToolTip=Build.Repo;
+ Label("currentTitle",T("Установлено","Installed"));
+ Label("newTitle",T("Новая версия","New version"));
+ Label("currentValue","v"+Build.Number);
+ Label("newValue",displayed.tag_name);
+ Label("updateHint",manualDownload?T("Автоматическая установка временно недоступна. Скопируйте ссылку на релиз GitHub и скачайте Clearspace.exe.","Automatic installation is temporarily unavailable. Copy the GitHub release link to download Clearspace.exe."):T("После установки Clearspace перезапустится. Выбранные папки придётся отметить заново.","Clearspace will restart after installation. You’ll need to select your folders again."));
+ Get<Button>("later").Content=T("Позже","Later");
+ Get<Button>("updateClose").ToolTip=T("Закрыть","Close");
+ Get<Button>("installNow").Content=manualDownload?T("Скопировать ссылку","Copy release link"):T("Скачать и установить","Download and install");
+ Get<Grid>("mainView").IsEnabled=false;
+ Get<Border>("updateShade").Visibility=Visibility.Visible;
+ Get<Button>("later").Focus();
+ }
+ static string ReleaseUrl(){return "https://github.com/"+Build.Repo+"/releases/tag/"+displayed.tag_name;}
  static async Task Install(){
- if(busy||installing||latest==null)return;
- var chosen=latest;
- if(chosen.FileAsset==null){
- string link="https://github.com/"+Build.Repo+"/releases/tag/"+chosen.tag_name;
- if(MessageBox.Show(w,T("Доступна версия ","Version ")+chosen.tag_name+T(". Автоматическая установка временно недоступна. Скопировать ссылку на релиз?", " is available. Automatic installation is temporarily unavailable. Copy the release link?")+"\n\n"+link,"Clearspace",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes){
- try{Clipboard.SetText(link);}catch{MessageBox.Show(w,link,"Clearspace");}
+ if(busy||installing||displayed==null)return;
+ if(manualDownload){
+ try{Clipboard.SetText(ReleaseUrl());Label("updateHint",T("Ссылка скопирована. Откройте её в браузере и скачайте Clearspace.exe.","Link copied. Open it in your browser and download Clearspace.exe."));}
+ catch{Label("updateHint",ReleaseUrl());}
+ Get<Button>("later").Content=T("Закрыть","Close");return;
  }
- return;
- }
-
- if(MessageBox.Show(w,T("Скачать и установить ","Download and install ")+latest.tag_name+T(" из "," from ")+Build.Repo+T("?\nClearspace перезапустится. Выбор папок сбросится.","?\nClearspace will restart and clear your selection."),"Clearspace",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
- installing=true;RefreshUpdate();w.IsEnabled=false;
+ var chosen=displayed;
+ installing=true;RefreshUpdate();
+ foreach(string id in new[]{"later","updateClose","installNow"})Get<Button>(id).IsEnabled=false;
+ Label("updateHeading",T("Установка обновления","Installing update"));
+ Label("updateHint",T("Загружаем файл и проверяем его перед установкой. Затем Clearspace перезапустится.","Downloading and verifying the file before installation. Clearspace will then restart."));
+ Get<Button>("installNow").Content=T("Установка…","Installing…");
  try{await Task.Run(()=>chosen.Install());installing=false;w.Close();}
- catch{installing=false;w.IsEnabled=true;RefreshUpdate();MessageBox.Show(w,T("Не удалось установить обновление. Проверьте доступ к папке или скачайте релиз вручную.","Update failed. Check folder permissions or download the release manually.")+"\nhttps://github.com/"+Build.Repo+"/releases/latest","Clearspace");}
+ catch{
+ installing=false;RefreshUpdate();manualDownload=true;
+ foreach(string id in new[]{"later","updateClose","installNow"})Get<Button>(id).IsEnabled=true;
+ Label("updateHeading",T("Ошибка обновления","Update failed"));
+ Label("updateHint",T("Проверьте подключение и доступ к папке приложения. Можно скачать обновление вручную с GitHub.","Check your connection and folder permissions. You can also download the update from GitHub."));
+ Get<Button>("later").Content=T("Закрыть","Close");
+ Get<Button>("installNow").Content=T("Скопировать ссылку","Copy release link");
+ Get<Button>("later").Focus();
+ }
  }
 }
-
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Globalization;
 using System.Windows;
@@ -81,7 +81,8 @@ partial class App {
  }
  menu.IsOpen=true;
  };
- Get<Button>("upgrade").Click+=async(s,a)=>{await Install();};
+ SetupUpdate();
  }
 }
+
 

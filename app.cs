@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -189,9 +189,16 @@ partial class App {
 #endif
 #if TEST
  bool available=args.Contains("update");
- if(available){latest=new Release{tag_name="v1.1.7"};RefreshUpdate();}
+ if(available){latest=new Release{tag_name="v1.1.8",FileAsset=args.Contains("manual")?null:new Release.Asset{size=94720}};RefreshUpdate();}
  var testButton=Get<Button>("upgrade");
  if(testButton.IsVisible!=available || (available && (!testButton.IsEnabled || (string)testButton.Content!=T("Обновить приложение","Update app"))))throw new Exception("Update visibility");
+ if(available&&args.Contains("panel")){
+ testButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));w.UpdateLayout();
+ if(!Get<Border>("updateShade").IsVisible||Get<Grid>("mainView").IsEnabled||manualDownload!=args.Contains("manual"))throw new Exception("Update panel");
+ Get<Button>("later").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+ if(displayed!=null||!Get<Grid>("mainView").IsEnabled)throw new Exception("Cancel");
+ ShowUpdate();
+ }
  if(args.Contains("review")||args.Contains("blocked")){
  foreach(var e in items)e.Selected=args.Contains("review")||e.Telegram;
  Update();Draw();Review();
@@ -203,6 +210,7 @@ partial class App {
  application.Run(w);
  }
 }
+
 
 
 

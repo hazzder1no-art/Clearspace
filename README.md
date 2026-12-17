@@ -48,6 +48,12 @@ Clearspace checks known cache folders in your Windows profile and lists the larg
 
 ### Language and updates
 
+<details><summary>Preview the update panel (sample versions)</summary>
+
+![Update panel](docs/en-update.png)
+
+</details>
+
 Clearspace starts in Russian on a Russian Windows interface and in English otherwise. Use the top-right menu to switch languages. Your choice is saved locally.
 
 Release builds check GitHub at startup. **Update app** appears only for a newer stable release. If the API is unavailable, Clearspace can offer a link to the public release and retry the check once. For automatic installation, Clearspace verifies the download against the SHA-256 digest published by GitHub, keeps a backup of the previous executable and restarts. Scan results and folder paths stay on your computer. Cleanup works offline.
@@ -88,6 +94,12 @@ Clearspace проверяет известные папки кэша в проф
 
 ### Язык и обновления
 
+<details><summary>Окно обновления с демонстрационными номерами версий</summary>
+
+![Панель обновления](docs/ru-update.png)
+
+</details>
+
 Если интерфейс Windows на русском, Clearspace запустится на русском. Для других языков по умолчанию выбран английский. Язык можно поменять в правом верхнем углу. Программа запомнит выбор.
 
 При запуске версия из релиза проверяет обновления на GitHub. Кнопка **«Обновить приложение»** появляется только при наличии новой стабильной версии. Если API недоступен, программа может предложить ссылку на релиз и повторить проверку один раз. При автоматической установке программа сверяет SHA-256 файла с данными GitHub, сохраняет резервную копию предыдущей версии и перезапускается. Пути к папкам и результаты сканирования остаются на компьютере. Очистка работает без интернета.
@@ -104,6 +116,6 @@ Windows x64 · .NET Framework 4.8 · PowerShell
 ./build.ps1
 ```
 
-Run tests in a writable folder on drive C. Local builds skip update checks unless you pass `-Repo owner/repo -Version 1.1.6`. To publish a release, run **Actions → Release Clearspace → Run workflow** with a higher version number.
+Run tests in a writable folder on drive C. Local builds skip update checks unless you pass `-Repo owner/repo -Version 1.1.7`. To publish a release, run **Actions → Release Clearspace → Run workflow** with a higher version number.
 
-Запускайте тесты в доступной для записи папке на диске C. Для локальной сборки с обновлениями укажите `-Repo владелец/репозиторий -Version 1.1.6`. Для выпуска новой версии выберите **Actions → Release Clearspace → Run workflow** и укажите больший номер версии без префикса v.
+Запускайте тесты в доступной для записи папке на диске C. Для локальной сборки с обновлениями укажите `-Repo владелец/репозиторий -Version 1.1.7`. Для выпуска новой версии выберите **Actions → Release Clearspace → Run workflow** и укажите больший номер версии без префикса v.

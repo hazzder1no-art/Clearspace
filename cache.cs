@@ -29,6 +29,7 @@ class Entry {
 }
 class Cache {
  public static string L=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), R=Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+ public static string Low=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),@"AppData\LocalLow");
  public static bool Safe(string p){
  try{
  if(!p.StartsWith(@"C:\",StringComparison.OrdinalIgnoreCase)||Path.GetFullPath(p)!=p||p.Substring(2).Contains(":"))return false;
@@ -92,6 +93,12 @@ class Cache {
  add("VS Code · код","Кэш редактора создастся при следующем запуске.",R+@"\Code\CachedData","Приложения");
  add("DirectX","Шейдеры игр. Возможны задержки при первом запуске.",L+@"\D3DSCache","Графика");
  add("NVIDIA · DirectX","Играм придётся заново собрать шейдеры.",L+@"\NVIDIA\DXCache","Графика");
+ add("NVIDIA · DirectX (LocalLow)","Играм придётся заново собрать шейдеры.",Low+@"\NVIDIA\DXCache","Графика");
+ add("NVIDIA · DirectX (PerDriverVersion)","Играм придётся заново собрать шейдеры.",Low+@"\NVIDIA\PerDriverVersion\DXCache","Графика");
+ add("NVIDIA · CUDA","При повторной компиляции запуск задач CUDA может замедлиться.",R+@"\NVIDIA\ComputeCache","Графика");
+ add("AMD · DirectX","Играм придётся заново собрать шейдеры.",L+@"\AMD\DxCache","Графика");
+ add("AMD · OpenGL","Кэш графики игр и 3D-приложений создастся заново.",L+@"\AMD\GLCache","Графика");
+ add("AMD · Vulkan","Шейдеры игр. Возможны задержки при первом запуске.",L+@"\AMD\VkCache","Графика");
  add("NVIDIA · OpenGL","Кэш графики игр и 3D-приложений создастся заново.",L+@"\NVIDIA\GLCache","Графика");
  add("Временные файлы","Только файлы .tmp старше 7 дней без вложенных папок.",L+@"\Temp","Система");
  add("pip · пакеты Python","При установке пакеты скачаются заново.",L+@"\pip\Cache\http-v2","Приложения");

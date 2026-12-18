@@ -1,13 +1,16 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 class Checks {
  static void CheckNewFolders(){
- string oldL=Cache.L,oldR=Cache.R;
+ string oldL=Cache.L,oldR=Cache.R,oldLow=Cache.Low;
  string root=Directory.CreateDirectory("samples-"+Guid.NewGuid()).FullName;
  try{
  Cache.L=root+@"\Local";Cache.R=root+@"\Roaming";
- string[] paths={@"Local\Steam\htmlcache\Default\Cache\Cache_Data",@"Local\Steam\htmlcache\Default\Code Cache",
+ Cache.Low=root+@"\LocalLow";
+ string[] paths={@"LocalLow\NVIDIA\DXCache",@"LocalLow\NVIDIA\PerDriverVersion\DXCache",@"Roaming\NVIDIA\ComputeCache",
+ @"Local\AMD\DxCache",@"Local\AMD\GLCache",@"Local\AMD\VkCache",
+ @"Local\Steam\htmlcache\Default\Cache\Cache_Data",@"Local\Steam\htmlcache\Default\Code Cache",
  @"Local\Spotify\Browser\Cache\Cache_Data",@"Local\Spotify\Browser\Code Cache",@"Roaming\Cursor\CachedData",@"Roaming\Code\CachedData",
  @"Local\Yandex\YandexBrowser\User Data\Default\Cache\old_Cache_Data_000",@"Local\CrashDumps",
  @"Roaming\Telegram Desktop\tdata\user_data\cache",@"Roaming\Telegram Desktop\tdata\user_data\media_cache"};
@@ -15,16 +18,17 @@ class Checks {
  foreach(var p in paths){
  var folder=Directory.CreateDirectory(Path.Combine(root,p));
  var path=Path.Combine(folder.FullName,"test.dmp");File.WriteAllText(path,"sample");files.Add(path);}
- var keep=new[]{@"Roaming\Telegram Desktop\tdata\user_data\settings",@"Local\CrashDumps\important.txt",@"Local\CrashDumps\sub\test.dmp",@"Local\Yandex\YandexBrowser\User Data\Default\Cache\old_Cache_Data_other\file",@"Roaming\Cursor\User\settings.json",@"Local\Spotify\Storage\offline"};
+ var keep=new[]{@"Local\AMD\settings.dat",@"LocalLow\NVIDIA\PerDriverVersion\settings.dat",@"Roaming\NVIDIA\other.dat",@"Local\victory\cache\shaders\sample",@"Roaming\app.skuza.vodka\cache\pipelines\sample",@"Local\$Recycle.Bin\sample",@"Roaming\Telegram Desktop\tdata\user_data\settings",@"Local\CrashDumps\important.txt",@"Local\CrashDumps\sub\test.dmp",@"Local\Yandex\YandexBrowser\User Data\Default\Cache\old_Cache_Data_other\file",@"Roaming\Cursor\User\settings.json",@"Local\Spotify\Storage\offline"};
  foreach(var p in keep){var name=Path.Combine(root,p);Directory.CreateDirectory(Path.GetDirectoryName(name));File.WriteAllText(name,"keep");}
  var scanned=Cache.Scan();
+ if(scanned.FindAll(x=>x.Group=="Графика").Count!=6)throw new Exception("GPU cache count");
  if(scanned.Count!=paths.Length||scanned.FindAll(x=>x.Telegram).Count!=2||scanned.Exists(x=>x.Files.Count!=1||!files.Contains(Path.Combine(x.Path,x.Files[0].Relative))))throw new Exception("Unexpected cache scope");
  bool running=Cache.TelegramRunning();
  Cache.Remove(scanned);
  foreach(var e in scanned)if(File.Exists(Path.Combine(e.Path,"test.dmp"))!=(running&&e.Telegram))throw new Exception("Cleanup mismatch");
  foreach(var p in keep)if(!File.Exists(Path.Combine(root,p)))throw new Exception("Unexpected deletion");
  Console.WriteLine("New cache locations OK. Telegram running: "+running);
- }finally{Cache.L=oldL;Cache.R=oldR;Directory.Delete(root,true);}
+ }finally{Cache.L=oldL;Cache.R=oldR;Cache.Low=oldLow;Directory.Delete(root,true);}
  }
 
 

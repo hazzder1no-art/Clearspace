@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -64,7 +64,7 @@ partial class App {
  desc.Children.Add(new Border{Width=42,Height=42,CornerRadius=new CornerRadius(12),Background=B("#19"+e.Color.Substring(1)),Child=symbol,Margin=new Thickness(0,0,13,0)});
  var title=new StackPanel{VerticalAlignment=VerticalAlignment.Center};title.Children.Add(Txt(Translate(e.Name),15,"#F5F5FF",true));
  var info=Txt(Translate(e.Info),13,e.Telegram?"#FFCA98":"#A7AFC6");info.Margin=new Thickness(0,4,0,0);title.Children.Add(info);desc.Children.Add(title);put(desc,1);
- string path=e.Path.Replace(Cache.L,"%LocalAppData%").Replace(Cache.R,"%AppData%");
+ string path=e.Path.Replace(Cache.Low,@"%UserProfile%\AppData\LocalLow").Replace(Cache.L,"%LocalAppData%").Replace(Cache.R,"%AppData%");
  var folder=new StackPanel{VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,8,0)};
  folder.Children.Add(Txt(Path.GetFileName(path),14,"#D6DAEE"));
  var parent=Txt(Path.GetDirectoryName(path),12,"#A7AFC6");parent.Margin=new Thickness(0,4,0,0);folder.Children.Add(parent);
@@ -195,7 +195,11 @@ partial class App {
 #if TEST
  bool available=args.Contains("update");
  if(args.Contains("compact")){w.Width=w.MinWidth;w.Height=w.MinHeight;w.UpdateLayout();}
- if(available){latest=new Release{tag_name="v1.1.9",FileAsset=args.Contains("manual")?null:new Release.Asset{size=94720}};RefreshUpdate();}
+ if(available){latest=new Release{tag_name="v1.1.10",FileAsset=args.Contains("manual")?null:new Release.Asset{size=94720}};RefreshUpdate();}
+ if(args.Contains("graphics")){
+ filter="Графика";Draw();
+ foreach(var entry in visible)Console.WriteLine(entry.Name+" "+Fmt(entry.Size));
+ }
  var testButton=Get<Button>("upgrade");
  if(testButton.IsVisible!=available || (available && (!testButton.IsEnabled || (string)testButton.Content!=T("Обновить приложение","Update app"))))throw new Exception("Update visibility");
  if(available&&args.Contains("panel")){

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Globalization;
 using System.Windows;
@@ -30,6 +30,7 @@ partial class App {
  s=s.Replace("Сайты заново подготовят код при открытии.","Websites will recompile scripts when reopened.");
  s=s.Replace("Копии изображений и ресурсов интерфейса.","Cached images and interface resources.");
  s=s.Replace("Следующий запуск может занять больше времени.","The next launch may take longer.");
+ s=s.Replace("При повторной компиляции запуск задач CUDA может замедлиться.","CUDA tasks may start more slowly while code recompiles.");
  s=s.Replace("Шейдеры игр. Возможны задержки при первом запуске.","Game shaders. Games may stutter on the next launch.");
  s=s.Replace("Играм придётся заново собрать шейдеры.","Games will need to rebuild shaders.");
  s=s.Replace("Кэш графики игр и 3D-приложений создастся заново.","Games and 3D apps will rebuild the graphics cache.");

@@ -36,7 +36,7 @@ The **Developer’s Telegram** button at the bottom opens [@AIGPTMarket](https:/
 | --- | --- |
 | Browsers | Cached pages, images and scripts in Chrome, Edge, Firefox, Brave and Yandex Browser |
 | Apps | Selected caches in Telegram Desktop, Spotify, Steam, Cursor, VS Code, Discord and Fluxer, plus pip and npm package caches |
-| Graphics | DirectX and NVIDIA shader caches. Games may stutter while rebuilding them |
+| Graphics | DirectX, NVIDIA and AMD shader caches plus NVIDIA CUDA ComputeCache. Games may stutter while rebuilding them |
 | System | Crash reports (`.dmp`) in the root of `CrashDumps` and top-level `.tmp` files in the user's local Temp folder created and last modified at least seven days ago |
 
 **Telegram Desktop** — Quit Telegram from the system tray before cleaning. Save important media first. Some files may no longer be available to download. If Telegram is running, its cache is excluded from the review total.
@@ -84,7 +84,7 @@ Clearspace проверяет известные папки кэша в проф
 | --- | --- |
 | Браузеры | Копии страниц, изображений и скриптов в Chrome, Edge, Firefox, Brave и Яндекс Браузере |
 | Приложения | Отдельные папки кэша Telegram Desktop, Spotify, Steam, Cursor, VS Code, Discord и Fluxer, а также кэш пакетов pip и npm |
-| Графика | Шейдеры DirectX и NVIDIA. Пока игры создают их заново, возможны задержки |
+| Графика | Кэш шейдеров DirectX, NVIDIA и AMD, а также NVIDIA CUDA ComputeCache. Пока игры создают их заново, возможны задержки |
 | Система | Отчёты о сбоях (`.dmp`) в корне `CrashDumps` и файлы `.tmp` в корне пользовательской папки Temp, созданные и изменённые не менее семи дней назад |
 
 **Telegram Desktop** — Перед очисткой полностью закройте Telegram через трей. Заранее сохраните важные медиа. Некоторые файлы может быть невозможно скачать повторно. Если Telegram запущен, его кэш исключается из суммы в окне подтверждения.
@@ -120,6 +120,6 @@ Windows x64 · .NET Framework 4.8 · PowerShell
 ./build.ps1
 ```
 
-Run tests in a writable folder on drive C. Local builds skip update checks unless you pass `-Repo owner/repo -Version 1.1.8`. To publish a release, run **Actions → Release Clearspace → Run workflow** with a higher version number.
+Run tests in a writable folder on drive C. Local builds skip update checks unless you pass `-Repo owner/repo -Version 1.1.9`. To publish a release, run **Actions → Release Clearspace → Run workflow** with a higher version number.
 
-Запускайте тесты в доступной для записи папке на диске C. Для локальной сборки с обновлениями укажите `-Repo владелец/репозиторий -Version 1.1.8`. Для выпуска новой версии выберите **Actions → Release Clearspace → Run workflow** и укажите больший номер версии без префикса v.
+Запускайте тесты в доступной для записи папке на диске C. Для локальной сборки с обновлениями укажите `-Repo владелец/репозиторий -Version 1.1.9`. Для выпуска новой версии выберите **Actions → Release Clearspace → Run workflow** и укажите больший номер версии без префикса v.

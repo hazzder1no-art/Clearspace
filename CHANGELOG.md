@@ -1,3 +1,27 @@
+# Clearspace v1.1.9
+
+## English · Expanded GPU cache scan
+
+**Graphics** now checks six more folders on drive C during every scan. Each cache has its own size, file count and checkbox.
+
+- **NVIDIA DirectX** — both `DXCache` and `PerDriverVersion\DXCache` under `%USERPROFILE%\AppData\LocalLow\NVIDIA`.
+- **NVIDIA CUDA** — `%APPDATA%\NVIDIA\ComputeCache`.
+- **AMD** — `DxCache`, `GLCache` and `VkCache` under `%LOCALAPPDATA%\AMD`.
+
+Close games and GPU applications first. Games may stutter while rebuilding shaders, and CUDA workloads may start more slowly. Available space varies by machine.
+
+## Русский · Расширенное сканирование графического кэша
+
+При каждом сканировании диска C Clearspace проверяет ещё шесть папок. Во вкладке **«Графика»** у каждой есть свой размер, количество файлов и флажок для выбора.
+
+- **NVIDIA DirectX** — папки `DXCache` и `PerDriverVersion\DXCache` в `%USERPROFILE%\AppData\LocalLow\NVIDIA`.
+- **NVIDIA CUDA** — `%APPDATA%\NVIDIA\ComputeCache`.
+- **AMD** — папки `DxCache`, `GLCache` и `VkCache` в `%LOCALAPPDATA%\AMD`.
+
+Перед очисткой закройте игры и приложения, использующие видеокарту. При повторной сборке шейдеров игры могут временно подтормаживать, а задачи CUDA — запускаться дольше. Объём кэша зависит от компьютера.
+
+---
+
 # Clearspace v1.1.8
 
 ## English · Developer’s Telegram
